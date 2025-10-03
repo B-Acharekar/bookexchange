@@ -4,6 +4,7 @@ import com.example.bookexchange.dto.LoginRequest;
 import com.example.bookexchange.dto.RegisterRequest;
 import com.example.bookexchange.model.User;
 import com.example.bookexchange.repository.UserRepository;
+import com.example.bookexchange.security.JWTProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,11 +13,14 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JWTProvider jwtProvider;
 
     public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       JWTProvider jwtProvider) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtProvider = jwtProvider;
     }
 
     public void register(RegisterRequest request) {
@@ -27,7 +31,7 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public User login(LoginRequest request) {
+    public String login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -35,7 +39,7 @@ public class AuthService {
             throw new RuntimeException("Invalid credentials");
         }
 
-        // No JWT needed; Spring Security will manage session automatically
-        return user;
+        // Generate a fake token
+        return jwtProvider.generateToken(user.getEmail());
     }
 }

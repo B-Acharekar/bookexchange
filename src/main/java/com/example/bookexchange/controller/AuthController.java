@@ -35,12 +35,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody LoginRequest request) {
         try {
-            User user = authService.login(request);
-            // Spring Security will create the session automatically
-            return ResponseEntity.ok("Login successful for user: " + user.getUsername());
+            String token = authService.login(request);
+            return ResponseEntity.ok("Login successful. Token: " + token);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Error: " + e.getMessage());
         }
     }
+
 }
