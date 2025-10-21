@@ -14,7 +14,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil; // ✅ Added JWT utility
+    private final JwtUtil jwtUtil;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
         this.userRepository = userRepository;
@@ -32,10 +32,10 @@ public class AuthService {
         user.setName(request.getName());
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
-        user.setPhone(request.getPhone());
+        user.setPhone(request.getPhone());       // ✅ Save phone
         user.setCollege(request.getCollege());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setInterests(request.getInterests());
+        user.setInterests(request.getInterests()); // ✅ Save interests
 
         userRepository.save(user);
     }
@@ -49,16 +49,17 @@ public class AuthService {
             throw new RuntimeException("Invalid email or password");
         }
 
-        // ✅ Generate JWT token using email
         String token = jwtUtil.generateToken(user.getEmail());
 
-        // ✅ Return user details + token
+        // ✅ Return user details including phone and interests
         return new AuthResponse(
                 token,
                 user.getName(),
                 user.getUsername(),
                 user.getCollege(),
-                user.getEmail()
+                user.getEmail(),
+                user.getPhone(),        // ✅ added phone
+                user.getInterests()     // ✅ added interests
         );
     }
 }
