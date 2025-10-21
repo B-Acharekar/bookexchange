@@ -2,8 +2,10 @@ package com.example.bookexchange.service;
 
 import com.example.bookexchange.dto.RegisterRequest;
 import com.example.bookexchange.dto.LoginRequest;
+import com.example.bookexchange.dto.AuthResponse;
 import com.example.bookexchange.model.User;
 import com.example.bookexchange.repository.UserRepository;
+import com.example.bookexchange.security.JwtUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,10 +14,12 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil; // ✅ Added JWT utility
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtUtil = jwtUtil;
     }
 
     // --- Register ---
@@ -37,7 +41,7 @@ public class AuthService {
     }
 
     // --- Login ---
-    public String login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("Invalid email or password"));
 
@@ -45,7 +49,16 @@ public class AuthService {
             throw new RuntimeException("Invalid email or password");
         }
 
-        // For now, return dummy token (you can replace with JWT later)
-        return "dummy-token-for-" + user.getUsername();
+        // ✅ Generate JWT token using email
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        // ✅ Return user details + token
+        return new AuthResponse(
+                token,
+                user.getName(),
+                user.getUsername(),
+                user.getCollege(),
+                user.getEmail()
+        );
     }
 }

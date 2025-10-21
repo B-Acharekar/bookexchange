@@ -2,6 +2,7 @@ package com.example.bookexchange.controller;
 
 import com.example.bookexchange.dto.LoginRequest;
 import com.example.bookexchange.dto.RegisterRequest;
+import com.example.bookexchange.dto.AuthResponse;
 import com.example.bookexchange.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:3000")  // ✅ allow React app
+@CrossOrigin(origins = "http://localhost:3000")
 public class AuthController {
 
     private final AuthService authService;
@@ -33,13 +34,12 @@ public class AuthController {
 
     // --- Login ---
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         try {
-            String token = authService.login(request);
-            return ResponseEntity.ok("Login successful. Token: " + token);
+            AuthResponse response = authService.login(request);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Error: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
     }
 }
